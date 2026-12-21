@@ -4,7 +4,7 @@ description: Build event-driven Sigrex pipelines where external JSON posted to a
 compatibility: Bundled scripts require Python 3.8+ (standard library only).
 metadata:
   author: sigrex
-  version: "2.0"
+  version: "2.1"
 ---
 
 # Sigrex Reactions
@@ -26,6 +26,7 @@ Webhook.
 | Validate, normalize, filter, de-duplicate, rate-limit, gate signals, deterministic rules | **Code Reaction** |
 | Interpret text/news/unstructured data, classify, decide with judgement | **LLM Reaction** |
 | Both | Code Reaction as a safety gate, or LLM Reaction with strict rules and `delay` |
+| Wake an AI that already trades and manages its own positions | An **Agent** with this Data Webhook attached (`sigrex-agents`) |
 
 ## Step 1: Data Webhook
 

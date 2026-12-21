@@ -1,10 +1,10 @@
 ---
 name: sigrex-strategy-flows
-description: Step-by-step playbooks for building complete, working Sigrex trading flows end to end - TradingView/script alerts to CEX bots, Code Strategy to bot, LLM Session to bot, Data Webhook with Code or LLM Reactions, DEX (Uniswap) and prediction bots, fan-out to many bots/accounts, copy-trading, execution callbacks, and supervisor setups. Each flow gives the dependency order, exact API bodies, wiring checks, the test ladder, go-live order, kill switch, and how to verify execution. Use whenever a user wants a Sigrex strategy or signal flow actually set up and executing, or a broken flow fixed.
+description: Step-by-step playbooks for building complete, working Sigrex trading flows end to end - TradingView/script alerts to CEX bots, Code Strategy to bot, LLM Session to bot, Data Webhook with Code or LLM Reactions, DEX (Uniswap) and prediction bots, fan-out to many bots/accounts, copy-trading, execution callbacks, supervisor setups, and agents. Each flow gives the dependency order, exact API bodies, wiring checks, the test ladder, go-live order, kill switch, and how to verify execution. Use whenever a user wants a Sigrex strategy or signal flow actually set up and executing, or a broken flow fixed.
 compatibility: Bundled scripts require Python 3.8+ (standard library only).
 metadata:
   author: sigrex
-  version: "2.1"
+  version: "2.2"
 ---
 
 # Sigrex Strategy Flows
@@ -94,6 +94,9 @@ skipped and rung 3 uses the smallest size.
 3. Set the bot(s) `INACTIVE`; optionally the Bot Webhook too.
 4. If the position was closed outside the strategy, reset the strategy's
    triggers before reactivating it, or it will still think it is in a trade.
+5. Agents trade outside this pipeline, so stop them too: `GET /agents`, then
+   `POST /agents/{id}/stop` for each one that runs, with
+   `{"closeAll": true}` only if the user wants its positions closed.
 
 ## Flow 1: Alert Or Script To A CEX Bot (pure execution)
 
@@ -293,6 +296,21 @@ callback option) get the fill result POSTed to a URL.
 - **Reviewer:** a slow (`1D`) LLM Session reads `get_signal_logs` and
   storage of an executor and emails proposals (`send_email`) rather than
   rewriting live logic.
+
+## Flow 11: Hand The Trading To An Agent
+
+`user's words --> Agent --> mandate check --> exchange` (no webhook, no bot)
+
+1. LLM connection and exchange connection exist (steps 1 of Flows 1 and 3).
+2. `POST /api/v2/agents {"name": "BTC agent", "llmApiKeyId": 7}`: a draft.
+3. `POST /api/v2/agents/{id}/messages {"prompt": "<the user's rules, on paper>"}`,
+   or `PUT /api/v2/agents/{id}/mandate` with `mode` on `paper`.
+4. `GET /api/v2/agents/{id}`: show the mandate and its `mandateVersion`.
+5. With approval, `POST /api/v2/agents/{id}/start {"mandateVersion": <n>}`.
+6. Instead of the test ladder: let it trade on `paper`, read its orders and
+   reasons, and switch to `live` only when the user asks for it.
+
+The rest (approvals, changes, status, stopping) is in `sigrex-agents`.
 
 ## After Any Build: Report
 

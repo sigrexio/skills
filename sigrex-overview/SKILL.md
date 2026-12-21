@@ -1,9 +1,9 @@
 ---
 name: sigrex-overview
-description: Start here for any Sigrex task. Explains how the Sigrex trading-automation platform works end to end (webhooks, strategies, reactions, signal bots, credentials), the conditions that must all hold for a trade to execute, exchange and service IDs, how agents connect (MCP, REST, hook URLs), global safety rules, and which specialised Sigrex skill to load next. Use when a Sigrex request is broad or ambiguous, spans several components, or before building any Sigrex automation.
+description: Start here for any Sigrex task. Explains how the Sigrex trading-automation platform works end to end (webhooks, strategies, reactions, signal bots, agents, credentials), the conditions that must all hold for a trade to execute, exchange and service IDs, how agents connect (MCP, REST, hook URLs), global safety rules, and which specialised Sigrex skill to load next. Use when a Sigrex request is broad or ambiguous, spans several components, or before building any Sigrex automation.
 metadata:
   author: sigrex
-  version: "2.1"
+  version: "2.2"
 ---
 
 # Sigrex Platform Overview
@@ -41,6 +41,11 @@ skill for the part you are working on.
                   |
                   v
           Exchange order / on-chain swap / prediction-market order
+
+               Agent (AI, runs and trades on its own within a mandate)
+                  |
+                  v
+          Exchange order, without a Bot Webhook or Signal Bot
 ```
 
 | Layer | Component | What it does | Can it trade by itself? |
@@ -50,6 +55,7 @@ skill for the part you are working on.
 | Strategy | **LLM Session** | AI agent on a cron interval (`3M`...`1D`) with prompt, tools and storage | Only through a Bot Webhook with `send_signal` on |
 | Strategy | **Code Reaction** | Sandboxed JavaScript that runs once per Data Webhook event | Only through a Bot Webhook with `send_signal` on |
 | Strategy | **LLM Reaction** | AI agent that runs once per Data Webhook event | Only through a Bot Webhook with `send_signal` on |
+| Autonomous trading | **Agent** (beta) | AI trader set up by chat; every order is checked against the user's mandate | Yes, directly on the exchange connection (or simulated on `paper`) |
 | Signal processing | **Bot Webhook** | Receives a signal and fans it out to all attached Signal Bots | No |
 | Execution | **CEX Signal Bot** | Places orders on a CEX with a stored exchange API key | Yes |
 | Execution | **DEX Signal Bot** | Swaps on Uniswap from a per-bot smart contract, gas from the GasTank | Yes |
@@ -57,8 +63,9 @@ skill for the part you are working on.
 
 ## The Execution Checklist
 
-A trade executes only when **every** condition holds. When "nothing happens",
-walk this list in order:
+Agents don't use this pipeline; see `sigrex-agents` for why one doesn't
+trade. For everything else, a trade executes only when **every** condition
+holds. When "nothing happens", walk this list in order:
 
 1. The signal reaches a **Bot Webhook** that is `ACTIVE`.
 2. If the webhook is key-protected, the payload `key` matches exactly.
@@ -146,8 +153,8 @@ signal is always a POST (or email) to a Bot Webhook, or the MCP tool
    say which one you are doing.
 2. **Create new strategies, reactions, bots and webhooks `INACTIVE`.** Show
    the exact configuration (secrets redacted) before creating anything.
-3. **Ask for explicit approval** before you activate, send a non-`TEST`
-   signal, change sizing, delete, reset storage/triggers, share, make public,
+3. **Ask for explicit approval** before you activate, start an agent, approve
+   its orders or give it more freedom, send a non-`TEST` signal, change sizing, delete, reset storage/triggers, share, make public,
    or fund anything.
 4. **Treat as credentials:** webhook URLs and hashes, webhook keys, `X-Key`
    values, exchange API keys and secrets, Sigrex API secrets, wallet private
@@ -159,7 +166,7 @@ signal is always a POST (or email) to a Bot Webhook, or the MCP tool
 6. **Change one thing at a time** on live setups and report before/after.
 7. **Pausing is not closing.** Setting a strategy or bot `INACTIVE` does not
    close an open exchange position. Ask whether to send an `EXIT`/closing
-   signal as well.
+   signal as well (for an agent: stop it with `closeAll`).
 8. **Never promise returns.** Sigrex has **no backtesting**; say so if asked.
 
 ## Known Limits, Gaps And Removed Features
@@ -176,7 +183,7 @@ signal is always a POST (or email) to a Bot Webhook, or the MCP tool
 - **Restricted regions:** the platform is unavailable from Afghanistan,
   Belarus, Bosnia and Herzegovina, Guinea, Guinea-Bissau, Iran, Iraq and
   Russia.
-- Plan limits apply to webhooks, bots, strategies and active sessions; the
+- Plan limits apply to webhooks, bots, strategies, active sessions and agents; the
   API answers `402` (sometimes `400`) when a limit is reached.
 
 ## Which Skill Next
@@ -190,6 +197,7 @@ signal is always a POST (or email) to a Bot Webhook, or the MCP tool
 | Polymarket / Outcome.xyz / Kalshi prediction bots and payloads | `sigrex-prediction-bots` |
 | Writing JavaScript Code Strategies and Code Reactions | `sigrex-code-strategies` |
 | LLM providers, LLM Sessions, prompts, AI tools, charts | `sigrex-llm-trading` |
+| Agents that trade on their own: mandate, approvals, start and stop | `sigrex-agents` |
 | Data Webhook pipelines with Code/LLM Reactions | `sigrex-reactions` |
 | MCP connection, REST signing, endpoint reference | `sigrex-api-mcp` |
 | Friends, sharing webhooks, public strategies | `sigrex-social` |

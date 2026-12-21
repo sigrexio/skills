@@ -4,14 +4,14 @@ description: Connect external signal sources to Sigrex - TradingView alerts (web
 compatibility: Bundled scripts require Python 3.8+ (standard library only).
 metadata:
   author: sigrex
-  version: "2.0"
+  version: "2.1"
 ---
 
 # Sigrex Integrations (signal sources)
 
 Every external source ends up as either a **signal to a Bot Webhook**
 (trades through attached bots) or **JSON to a Data Webhook** (processed by
-Reactions). Capture and validate what a source actually sends before
+Reactions, or waking an Agent: `sigrex-agents`). Capture and validate what a source actually sends before
 pointing it at a live bot.
 
 > Telegram Signals and the Pine Script Payload Builder (the
