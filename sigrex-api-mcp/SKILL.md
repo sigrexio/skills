@@ -4,7 +4,7 @@ description: Connect to Sigrex programmatically through the official MCP server 
 compatibility: Bundled script requires Python 3.8+ (standard library only) and network access to api.sigrex.io. MCP use requires a client that supports remote HTTP MCP servers with OAuth.
 metadata:
   author: sigrex
-  version: "2.0"
+  version: "2.1"
 ---
 
 # Sigrex API And MCP
@@ -65,6 +65,7 @@ plugin documents names that follow the REST routes, `<method>_<path>`, with
 | `GET /api/llm` | `get_api_llm` |
 | `GET /api/llm/models/{serviceId}` | `get_api_llm_models_serviceId` |
 | `GET /webhook/bot` | `get_webhook_bot` |
+| `POST /agents/{id}/messages` | `post_agents_id_messages` |
 | `GET /exchange/with-exchange-rate` | `get_exchange_with_exchange_rate` |
 
 Routes with **no** MCP tool: adding and testing API keys
@@ -124,6 +125,8 @@ POST, PUT   : METHOD + PATH + BODY + TIMESTAMP
   (no spaces; `100` not `100.0`). Sign and send the same string.
 - A DELETE with a body (removing a share) sends the body but does **not**
   sign it.
+- A POST or PUT route without a body (e.g. `/agents/{id}/run/stop`): send `{}`
+  and sign it. With an empty body the signature is refused (`401`).
 
 Node.js:
 
@@ -183,17 +186,18 @@ Never sign in browser/frontend code.
 
 | Status | Meaning |
 | --- | --- |
-| `200` / `201` | OK / created |
+| `200` / `201` / `204` | OK / created / done, no content |
+| `202` | Accepted: an agent works on it. Poll for the result |
 | `400` | Missing or invalid field, invalid code/prompt, status already set, or (some routes) a limit |
 | `401` | Auth failed: `{"message":"Missing api-key header"}`, `{"message":"Invalid API key"}`, bad signature or timestamp |
-| `402` | Plan limit (webhooks, bots, sessions, active resources) |
+| `402` | Plan limit (webhooks, bots, sessions, agents, active resources) |
 | `403` + `error code: 1010` | The API's edge rejected the client's `User-Agent` (Python's default `Python-urllib/x.y` is blocked); send a custom `User-Agent` header. Not a Sigrex auth error |
 | `404` | Referenced resource not found (webhook, API key, exchange, package) |
-| `409` | Still in use (webhook used by bots/strategies/reactions, key used by bots) |
+| `409` | Still in use (webhook used by bots/strategies/reactions, key used by bots). Agents: busy, already decided, or changed meanwhile |
 
-Route errors are `{"error": "..."}`. Response schemas for resources are not
-published: inspect real responses before parsing, and never assume field
-names.
+Route errors are `{"error": "..."}`. Response schemas are published for
+agents only. For other resources, inspect real responses before parsing, and
+never assume field names.
 
 For `401`, check, in order: the path includes `/api/v2` and the exact query
 string; the body string signed equals the body sent; the timestamp is in
@@ -202,8 +206,8 @@ used.
 
 ## Request Workflow
 
-1. Find the route and body in `references/api-surface.md` (all 137
-   documented routes plus folder routes, with required fields).
+1. Find the route and body in `references/api-surface.md` (179
+   routes plus folder routes, with required fields).
 2. Build the request and show it as a dry run with secrets redacted.
 3. For anything that mutates, activates, shares, deletes or trades, get
    explicit approval.

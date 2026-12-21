@@ -3,7 +3,7 @@ name: sigrex-llm-trading
 description: Connect LLM providers to Sigrex and build LLM Sessions, the scheduled AI agents that analyse markets and, with Signal Generation, open and close positions through native tools. Covers provider/service IDs and model selection, session fields (cron_interval, prompt, send_signal, webhook_id, signal_symbol, chart settings), timeouts, the auto-injected system prompt, template variables ({{price}}, {{get}}, {{toon}}, {{val}}, {{storage}}...), the full tool list (open_position, close_position, get_candlestick_data, storage, web_fetch, run_javascript_code, strategy-management tools), chart input, prompt design, supervisor patterns and safe activation. Use for any AI/LLM trading or analysis automation on Sigrex.
 metadata:
   author: sigrex
-  version: "2.0"
+  version: "2.1"
 ---
 
 # Sigrex LLM Trading
@@ -17,6 +17,11 @@ explicit approval before connecting real capital.
 
 LLM Reactions (event-driven, same prompt/tool system with `{{data}}`) are
 covered in `sigrex-reactions`.
+
+A session follows the prompt you write, and its limits are only words in that
+prompt. When the user wants to hand over the trading itself, with limits the
+platform enforces, approvals and a chat, use an **Agent** (`sigrex-agents`).
+Both use the same LLM connections.
 
 ## Step 1: Connect An LLM Provider
 

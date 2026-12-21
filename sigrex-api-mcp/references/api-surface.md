@@ -19,8 +19,8 @@ difference.
   `signature`. See `SKILL.md` for the exact signing algorithm.
 - **Bodies:** JSON with `Content-Type: application/json`. Field names are
   `snake_case` for bots, webhooks and strategies, and `camelCase` for API-key
-  connections, sharing (`userId`), reset (`resetTriggers`), and visibility
-  (`isPublic`). Copy them exactly.
+  connections, sharing (`userId`), reset (`resetTriggers`), visibility
+  (`isPublic`) and agents. Copy them exactly.
 - **IDs:** path `{id}` values are the numeric IDs returned by list/get calls.
   Bodies take numbers for `*_id` fields (`webhook_id: 12`, not `"12"`).
   `duplicate` bodies take `{"id": "<id>"}` as a string.
@@ -37,7 +37,8 @@ difference.
   without them). The response envelope is not published.
 - **Response bodies:** the published spec references response schemas
   (`BotWebhook`, `CexSignalBot`, `CodeStrategy`, ...) without defining them.
-  Read the actual response; do not assume field names. The official plugin
+  Read the actual response; do not assume field names. Agents are the
+  exception: their response schemas are published. The official plugin
   documents that strategy objects expose `status`, `sendSignal`,
   `lastTrigger` and `lastRunAt`.
 
@@ -658,6 +659,122 @@ Body for `PUT /strategy/reaction/llm/{id}/status`:
 | --- | --- | --- | --- |
 | `status` | string | yes | Values: `ACTIVE`, `INACTIVE`. |
 
+## Agents
+
+Beta. What the routes do, and what needs approval first: `sigrex-agents`. The
+mandate's fields are in that skill's reference.
+
+| Method | Path (after `/api/v2`) | Purpose | Notable errors |
+| --- | --- | --- | --- |
+| GET | `/agents` | Get all agents | - |
+| POST | `/agents` | Create an agent | `400` Invalid name or LLM connection; `402` Your plan doesn't include agents, or its limit is reached; `404` LLM connection or folder not found |
+| GET | `/agents/usage` | Get what your agents may still create | - |
+| GET | `/agents/folder` | Get all agent folders | - |
+| POST | `/agents/folder` | Create an agent folder | `400` Invalid name, or the folder limit is reached |
+| GET | `/agents/folder/root` | Get the agents that are in no folder | - |
+| GET | `/agents/folder/{id}` | Get an agent folder with its agents | `400` Invalid folder id; `404` Folder not found |
+| PUT | `/agents/folder/{id}` | Rename an agent folder | `400` Invalid folder id or name; `404` Folder not found |
+| DELETE | `/agents/folder/{id}` | Delete an agent folder | `400` The folder is not empty; `404` Folder not found |
+| GET | `/agents/{id}` | Get an agent by ID | `400` Invalid agent id; `404` Agent not found |
+| PUT | `/agents/{id}` | Update an agent's name, LLM and folder | `400` Invalid name or LLM connection; `404` Agent, LLM connection or folder not found |
+| DELETE | `/agents/{id}` | Delete an agent | `400` Invalid agent id; `404` Agent not found |
+| POST | `/agents/{id}/start` | Start an agent | `400` No LLM, no mandate, or its connections are off; `402` Your plan's running agents are reached; `404` Agent not found; `409` Already running, the mandate changed, it has ended, or a loss limit is still reached |
+| POST | `/agents/{id}/stop` | Stop an agent | `404` Agent not found; `409` It isn't running (and closeAll wasn't asked) |
+| GET | `/agents/{id}/messages?before=&limit=` | Get an agent's chat | `404` Agent not found |
+| POST | `/agents/{id}/messages` | Send a message to an agent | `400` No LLM selected, or the message is empty or too long; `404` Agent not found; `409` It is still working on something: wait for it, or stop the run |
+| GET | `/agents/{id}/messages/{messageId}/steps` | Get what the run behind a reply did | `404` Agent or message not found |
+| GET | `/agents/{id}/run` | Get the run in progress | `404` Agent not found |
+| POST | `/agents/{id}/run/stop` | Stop the run in progress | `404` Agent not found |
+| PUT | `/agents/{id}/mandate` | Set an agent's mandate | `400` The mandate isn't valid: issues lists why; `404` Agent not found; `409` The mandate changed meanwhile |
+| GET | `/agents/{id}/mandate/versions` | Get an agent's mandate history | `404` Agent not found |
+| GET | `/agents/{id}/changes?status=` | Get the mandate changes an agent proposed | `404` Agent not found |
+| POST | `/agents/{id}/changes/{changeId}/accept` | Accept a mandate change | `400` The changed mandate isn't valid; `404` Agent or change not found; `409` Already decided, expired, or the mandate changed since |
+| POST | `/agents/{id}/changes/{changeId}/reject` | Reject a mandate change | `404` Agent or change not found; `409` Already decided |
+| GET | `/agents/{id}/data-webhooks` | Get the Data Webhooks that can wake an agent | `404` Agent not found |
+| PUT | `/agents/{id}/data-webhooks/{hookId}` | Add a Data Webhook to an agent, or remove it | `400` on missing, or too many Data Webhooks; `404` Agent or Data Webhook not found; `409` It has no valid mandate yet, or it changed meanwhile |
+| GET | `/agents/{id}/orders?status=` | Get an agent's orders | `404` Agent not found |
+| POST | `/agents/{id}/orders/{orderId}/approve` | Approve an order | `404` Agent or order not found; `409` Already decided, or the approval expired |
+| POST | `/agents/{id}/orders/{orderId}/reject` | Reject an order | `404` Agent or order not found; `409` Already decided |
+| GET | `/agents/{id}/positions?status=` | Get an agent's positions | `404` Agent not found |
+| GET | `/agents/{id}/risk` | Get where an agent stands against its limits | `404` Agent not found |
+| GET | `/agents/{id}/results` | Get an agent's results over time | `404` Agent not found |
+| GET | `/agents/{id}/playbook` | Get an agent's playbook | `404` Agent not found |
+| POST | `/agents/{id}/playbook/{versionId}/accept` | Accept a playbook edit | `404` Agent or playbook version not found; `409` Already decided, or the playbook changed since |
+| POST | `/agents/{id}/playbook/{versionId}/reject` | Reject a playbook edit | `404` Agent or playbook version not found; `409` Already decided |
+| GET | `/agents/{id}/strategies` | Get an agent's code strategies | `404` Agent not found |
+| GET | `/agents/{id}/strategies/{strategyId}` | Get a code strategy with its code | `404` Agent or code strategy not found |
+| DELETE | `/agents/{id}/strategies/{strategyId}` | Delete a code strategy | `404` Agent or code strategy not found |
+| POST | `/agents/{id}/strategies/{strategyId}/versions/{versionId}/accept` | Accept code the agent wrote | `402` Your plan's code strategies are reached; `404` Agent, code strategy or version not found; `409` Already decided |
+| POST | `/agents/{id}/strategies/{strategyId}/versions/{versionId}/reject` | Reject code the agent wrote | `404` Agent, code strategy or version not found; `409` Already decided |
+| POST | `/agents/{id}/strategies/{strategyId}/start` | Start a code strategy | `402` Your plan's code strategies are reached; `404` Agent or code strategy not found; `409` It can't start now |
+| POST | `/agents/{id}/strategies/{strategyId}/stop` | Stop a code strategy | `404` Agent or code strategy not found; `409` It isn't running |
+| GET | `/agents/{id}/wakes?all=` | Get an agent's wake-ups | `404` Agent not found |
+| POST | `/agents/{id}/wakes/{wakeId}/confirm` | Confirm a wake-up the agent proposed | `404` Agent or wake-up not found; `409` Already decided, or its time has passed |
+| POST | `/agents/{id}/wakes/{wakeId}/cancel` | Cancel a wake-up | `404` Agent or wake-up not found; `409` It is already done or cancelled |
+| GET | `/agents/{id}/events?before=&limit=` | Get an agent's activity | `404` Agent not found |
+| GET | `/agents/{id}/storage` | Get an agent's memory | `404` Agent not found |
+| DELETE | `/agents/{id}/storage` | Clear an agent's memory | `404` Agent not found |
+
+Body for `POST /agents`, `PUT /agents/{id}`:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `name` | string | no | Max 120 characters. Without one, its first message names it |
+| `llmApiKeyId` | number | no | The LLM connection it runs on. Needed before it can chat or start |
+| `fallbackLlmApiKeyId` | number | no | Used when the first one fails. `null` removes it |
+| `folderId` | number | no | The folder it is in. `null` takes it out |
+
+Body for `POST /agents/folder`, `PUT /agents/folder/{id}`:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `name` | string | no | Max 255 characters. Without one it gets a random name |
+
+Body for `POST /agents/{id}/start`:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `mandateVersion` | number | no | The version the user approved. If the mandate changed since, `409`. Always send it |
+
+Body for `POST /agents/{id}/stop`:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `closeAll` | boolean | no | Also close every position it holds, also on a stopped agent |
+| `reason` | string | no | Kept in its activity, max 1000 characters |
+
+Body for `POST /agents/{id}/messages`:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `prompt` | string | yes | Max 16000 characters |
+| `timezone` | string | no | IANA timezone, for what "Friday" means while it has no mandate |
+
+Body for `PUT /agents/{id}/mandate`:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `mandate` | object | yes | The whole mandate, see `sigrex-agents` |
+| `mandateVersion` | number | no | The version you edited. If the mandate changed since, `409` and nothing is saved. Always send it |
+| `reason` | string | no | Kept in its history |
+
+Body for `PUT /agents/{id}/data-webhooks/{hookId}`:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `on` | boolean | yes | `true` adds it, `false` removes it |
+
+Body for every `reject` route except the playbook's, `POST /agents/{id}/strategies/{strategyId}/stop` and `POST /agents/{id}/strategies/{strategyId}/versions/{versionId}/accept`:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `reason` | string | no | Told to the agent |
+
+The other `POST` routes have no body: send `{}` and sign it. `messages`,
+`run/stop` and `orders/{orderId}/approve` answer `202`, `DELETE
+/agents/{id}/storage` answers `204`. Lists of messages and events are paged
+with `before` (an id) and `limit` (up to 50).
+
 ## Folder routes (present in the official client, not yet on the docs pages)
 
 The rendered API reference documents folders only for LLM sessions and both
@@ -726,7 +843,19 @@ client.strategies.code.{list, create, get, update, delete, status, duplicate, re
 client.strategies.llmSessions.{list, create, get, update, delete, status, duplicate, reset, public, listFolder, postFolder, listFolderRoot, getFolder, updateFolder, deleteFolder}
 client.strategies.reactions.code.{...same as code strategies}
 client.strategies.reactions.llm.{...same as llm sessions}
+client.agents.{list, create, get, update, delete, getUsage, start, stop,
+               listFolder, createFolder, listFolderRoot, getFolder, updateFolder, deleteFolder,
+               sendMessage, listMessages, listMessageSteps, getRun, stopRun,
+               updateMandate, listMandateVersions, listChanges, acceptChange, rejectChange,
+               listDataWebhooks, updateDataWebhook(id, hookId, {on}),
+               listOrders, approveOrder, rejectOrder, listPositions, getRisk, getResults,
+               getPlaybook, acceptPlaybook, rejectPlaybook,
+               listStrategies, getStrategy, deleteStrategy, startStrategy, stopStrategy,
+               acceptStrategyVersion, rejectStrategyVersion,
+               listWakes, confirmWake, cancelWake, listEvents, getStorage, clearStorage}
 ```
+
+`client.agents` needs `@sigrex/client` 4.2.0 or newer.
 
 Known client quirk: the "share webhook" method (`POST /webhook/bot/share/{id}`
 and `/webhook/data/share/{id}`) was generated without a name. Call it through

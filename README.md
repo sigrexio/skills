@@ -3,7 +3,7 @@
 [Agent Skills](https://agentskills.io/) that teach AI agents how
 [Sigrex](https://docs.sigrex.io/) works and how to build, test, run and fix
 complete trading automation on it: webhooks, Code and LLM strategies,
-reactions, and CEX, DEX and prediction-market Signal Bots.
+reactions, agents, and CEX, DEX and prediction-market Signal Bots.
 
 ## Install
 
@@ -25,6 +25,7 @@ Start with `sigrex-overview`, then load the skill for the task.
 | [`sigrex-prediction-bots`](sigrex-prediction-bots/SKILL.md) | Polymarket / Outcome.xyz / Kalshi prediction bots (beta), connections, payloads, selling |
 | [`sigrex-code-strategies`](sigrex-code-strategies/SKILL.md) | Sandboxed JavaScript strategies and Code Reactions, runtime API, forbidden identifiers, code rules, tested examples |
 | [`sigrex-llm-trading`](sigrex-llm-trading/SKILL.md) | LLM provider connections, LLM Sessions, prompt design, template variables, AI trading tools, charts |
+| [`sigrex-agents`](sigrex-agents/SKILL.md) | Agents (beta) that trade on their own within a mandate: setup by chat, limits, approvals, start and stop, results |
 | [`sigrex-reactions`](sigrex-reactions/SKILL.md) | Event-driven Data Webhook pipelines with Code or LLM Reactions |
 | [`sigrex-api-mcp`](sigrex-api-mcp/SKILL.md) | MCP server (OAuth), signed REST API, TypeScript client, full endpoint reference |
 | [`sigrex-social`](sigrex-social/SKILL.md) | Friends, sharing webhooks, copy-trading, public strategies |
