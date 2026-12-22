@@ -274,8 +274,9 @@ fills, `expiresAt`, and `paper`.
   a position when it closes. Closing a position by hand cancels all of them on
   that market.
 - `GET /usage` has `conditionalOrders`: how many the plan allows at a time, all
-  agents together, and how many wait. Stop orders never count. A smaller plan
-  cancels the newest ones over its number.
+  agents together, and how many wait. Stop orders never count. After a
+  move to a smaller plan the ones that wait stay; new ones are refused until
+  fewer wait than the plan allows. Don't cancel good ones just to make room.
 
 Closing and cancelling need the user's explicit yes, like any order.
 
