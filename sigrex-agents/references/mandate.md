@@ -29,8 +29,11 @@ Paper, BTC and ETH on one Binance spot connection, €500 at risk, asks above
     "scheduleWake": "auto",
     "mandateTighten": "auto",
     "code": "confirm",
+    "strategies": "confirm",
+    "team": "confirm",
     "approvalTtlMinutes": 15
   },
+  "access": {"strategies": false, "dataWebhooks": false, "team": false},
   "risk": {
     "maxAtRisk": 500,
     "maxDailyLoss": 100,
@@ -112,17 +115,35 @@ At least one asset or symbol, or `anyMarket`, is required.
 `{"confirmAbove": 200}` (asks above that amount), `"confirm"` (always asks) or
 `"off"` (never; it can only suggest).
 
-| Preset | `open`, `increase` | `close`, `stops` | `playbookEdit`, `scheduleWake` | `mandateTighten` | `code` | `approvalTtlMinutes` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `autopilot` | `auto` | `auto` | `auto` | `auto` | `auto` | 15 |
-| `balanced` | `{"confirmAbove": 200}` | `auto` | `auto` | `auto` | `auto` | 15 |
-| `copilot` | `confirm` | `confirm` | `confirm` | `confirm` | `confirm` | 30 |
-| `advisor` | `off` | `off` | `auto` | `confirm` | `off` | 30 |
+| Preset | `open`, `increase` | `close`, `stops` | `playbookEdit`, `scheduleWake` | `mandateTighten` | `code` | `strategies`, `team` | `approvalTtlMinutes` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `autopilot` | `auto` | `auto` | `auto` | `auto` | `auto` | `auto` | 15 |
+| `balanced` | `{"confirmAbove": 200}` | `auto` | `auto` | `auto` | `auto` | `confirm` | 15 |
+| `copilot` | `confirm` | `confirm` | `confirm` | `confirm` | `confirm` | `confirm` | 30 |
+| `advisor` | `off` | `off` | `auto` | `confirm` | `off` | `confirm` | 30 |
 
 `preset` is only a label: the actions decide. Set it to `custom` when you
 change one of them. `mandateTighten` covers changes that only give the agent
 less freedom; more freedom always waits for the user. With `close` on
 `confirm` or `off`, the agent can't close a losing position on its own.
+
+`strategies` (`"auto"` or `"confirm"`) decides whether it asks before it
+changes one of the user's own strategies or sends to a Data Webhook. It only
+matters with `access.strategies` or `access.dataWebhooks` on. On `paper` it
+always asks. `team` (the same two) does so for the teammates it creates, with
+`access.team` on.
+
+## `access`
+
+All `false` by default. Each one gives the agent more freedom.
+
+| Field | What the agent can do |
+| --- | --- |
+| `strategies` | Read, edit, start and stop the user's LLM Sessions, LLM Reactions, Code Strategies and Code Reactions. They trade with their own settings, outside this mandate |
+| `dataWebhooks` | Send data into the user's Data Webhooks, which runs the Reactions on them. Never into one that wakes an agent or a Terminal check-in |
+| `team` | Create teammates of its own, start and stop them and change their strategy, all together within this mandate's `maxAtRisk` and `maxDailyLoss`. Always `false` in one that another agent created |
+
+What it asks for waits as a request: `GET /api/v2/agents/{id}/requests`.
 
 ## `risk` (amounts in the mandate's currency)
 

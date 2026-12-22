@@ -162,7 +162,7 @@ Full descriptions: `references/tools-and-charts.md`.
 | Trading | `open_position` (BUY/long or SELL/short, one or more symbols), `close_position` |
 | Market data | `get_symbol_price` (up to 20 pairs per call), `get_candlestick_data` (OHLCV by symbol/timeframe/range/limit) |
 | Memory | `get_storage`, `set_storage` (replaces all), `append_storage` (adds); 25 MB total |
-| External | `web_fetch` (HTTP GET), `run_javascript_code` (async function body in the Code Strategy sandbox) |
+| External | `web_search` (web and news search, 200 a day per account), `web_fetch` (HTTP GET), `run_javascript_code` (async function body in the Code Strategy sandbox) |
 | Utility | `get_current_date_time`, `send_email` (to the owner) |
 | Monitoring | `get_signal_logs`, `get_error_logs` (other strategies' history) |
 | Management | `get_/set_code_strategy`, `get_/set_llm_session`, `get_/set_code_reaction`, `get_/set_llm_reaction`, and `set_*_status` for each (`ACTIVE`/`INACTIVE`) |

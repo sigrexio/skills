@@ -45,11 +45,14 @@ Strategies are not shared through this mechanism. Code Strategies, LLM
 Sessions and Reactions have a separate **public** flag:
 `PUT /strategy/code/{id}/public` with `{"isPublic": true}`, and the same route
 under `strategy/llm-session`, `strategy/reaction/code` and
-`strategy/reaction/llm`. Public items can be listed and read by other users
-(the MCP server exposes `list_all_public_*` and `get_public_*` tools for code
-strategies, LLM sessions and both reaction types), so making something
-public publishes its code or prompt. Ask before enabling it, and check that
-no secrets, hook URLs or keys are in the code or prompt.
+`strategy/reaction/llm`. An agent's playbook has one too:
+`PUT /agents/{id}/playbook/public`. Public items can be listed and read by
+other users (the MCP server exposes `list_all_public_*` and `get_public_*`
+tools for code strategies, LLM sessions, both reaction types and agent
+playbooks), so making something public publishes its code, prompt or playbook.
+Ask before enabling it, and check that no secrets, hook URLs, keys or amounts
+are in the text. An agent rewrites its playbook by itself, and those changes
+are public too.
 
 ## Share API (prefix `/api/v2`)
 

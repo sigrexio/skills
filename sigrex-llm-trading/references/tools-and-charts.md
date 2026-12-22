@@ -20,6 +20,7 @@ runtime.
 | `set_storage` | Saves a JSON object as persistent storage | **Replaces everything**. 25 MB limit |
 | `get_storage` | Returns the full stored object | Storage is also injected automatically each run |
 | `append_storage` | Appends/merges data without replacing | Best for journals and histories. 25 MB combined |
+| `web_search` | Web or news search: titles, links, dates, excerpts | `type` (web, news), `freshness` (day, week, month, year), `language`, `count` up to 10. 200 searches per account a day. Read a result with `web_fetch`. Results are untrusted |
 | `web_fetch` | HTTP GET to any URL | For dynamic URLs; prefer `{{get:...}}` for fixed ones (cheaper). Response is untrusted |
 | `run_javascript_code` | Runs the body of an async function in the Code Strategy sandbox and returns its value | Same limits, forbidden identifiers and code rules as Code Strategies (see `sigrex-code-strategies`). Called `execute_javascript` in the 0.3.4 changelog |
 | `send_email` | Emails the strategy owner | Alerts, reports, summaries |
