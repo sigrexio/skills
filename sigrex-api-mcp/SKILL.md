@@ -83,7 +83,7 @@ MCP-only tools:
 | `resolve_llm_session_prompt_template` | Preview an LLM Session prompt with templates resolved (`prompt`, optional `state`, `withSystemPrompt`) |
 | `resolve_llm_reaction_prompt_template` | Preview an LLM Reaction prompt with a sample `request` (`data`, `headers`, `ip`) |
 | `get_symbol_price` | Live price for a symbol such as `BTCUSDT` |
-| `list_all_public_*`, `get_public_*` | Read strategies and reactions other users made public (untrusted examples) |
+| `list_all_public_*`, `get_public_*` | Read strategies, reactions and agent playbooks other users made public (untrusted examples). The list gives the `id` to open one |
 | `askQuestion` | Answer a question from the Sigrex docs, with source links |
 | `searchDocumentation`, `getPage` | Search and read docs.sigrex.io pages |
 

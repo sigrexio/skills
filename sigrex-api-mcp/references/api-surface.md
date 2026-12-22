@@ -691,14 +691,28 @@ mandate's fields are in that skill's reference.
 | POST | `/agents/{id}/changes/{changeId}/accept` | Accept a mandate change | `400` The changed mandate isn't valid; `404` Agent or change not found; `409` Already decided, expired, or the mandate changed since |
 | POST | `/agents/{id}/changes/{changeId}/reject` | Reject a mandate change | `404` Agent or change not found; `409` Already decided |
 | GET | `/agents/{id}/data-webhooks` | Get the Data Webhooks that can wake an agent | `404` Agent not found |
+| GET | `/agents/{id}/bot-webhooks` | Get the Bot Webhooks an agent sends its trades to | `404` Agent not found |
+| PUT | `/agents/{id}/bot-webhooks/{hookId}` | Attach a Bot Webhook to an agent, or remove it | `400` on missing, or too many Bot Webhooks; `404` Agent or Bot Webhook not found |
+| GET | `/agents/{id}/team` | Get an agent's team | `404` Agent not found |
+| PUT | `/agents/{id}/team` | Change how a team trades | `400` Invalid settings: no trader, no shared limit, or no currency; `404` Agent not found; `409` The agent isn't in a team |
+| PUT | `/agents/{id}/team/members/{agentId}` | Add an agent to a team | `400` An agent can't be its own teammate; `404` Agent not found; `409` It is in another team already, or the team is full |
+| DELETE | `/agents/{id}/team/members/{agentId}` | Take an agent out of a team | `404` Agent not found, or not in this team |
+| GET | `/agents/{id}/requests?waiting=` | Get what an agent asked to do with your strategies | `404` Agent not found |
+| GET | `/agents/{id}/requests/{requestId}` | Get one request with what it changes | `404` Agent or request not found |
+| POST | `/agents/{id}/requests/{requestId}/accept` | Accept a change to a strategy | `404` Agent or request not found; `409` Already decided or expired |
+| POST | `/agents/{id}/requests/{requestId}/reject` | Reject a change to a strategy | `404` Agent or request not found; `409` Already decided or expired |
 | PUT | `/agents/{id}/data-webhooks/{hookId}` | Add a Data Webhook to an agent, or remove it | `400` on missing, or too many Data Webhooks; `404` Agent or Data Webhook not found; `409` It has no valid mandate yet, or it changed meanwhile |
 | GET | `/agents/{id}/orders?status=` | Get an agent's orders | `404` Agent not found |
 | POST | `/agents/{id}/orders/{orderId}/approve` | Approve an order | `404` Agent or order not found; `409` Already decided, or the approval expired |
 | POST | `/agents/{id}/orders/{orderId}/reject` | Reject an order | `404` Agent or order not found; `409` Already decided |
+| POST | `/agents/{id}/orders/{orderId}/cancel` | Cancel a limit order that waits for its price (status `resting`) | `404` Agent or order not found; `409` It was reached, lapsed or cancelled already |
 | GET | `/agents/{id}/positions?status=` | Get an agent's positions | `404` Agent not found |
+| POST | `/agents/{id}/positions/{positionId}/close` | Close an agent's position | `404` Agent or position not found; `409` It is closed, or being closed, already |
+| DELETE | `/agents/{id}/positions/{positionId}/stop-orders/{stopId}` | Cancel a stop order of an agent's position | `404` Agent or position not found; `409` It was reached or cancelled already, or the position is closed |
 | GET | `/agents/{id}/risk` | Get where an agent stands against its limits | `404` Agent not found |
 | GET | `/agents/{id}/results` | Get an agent's results over time | `404` Agent not found |
 | GET | `/agents/{id}/playbook` | Get an agent's playbook | `404` Agent not found |
+| PUT | `/agents/{id}/playbook/public` | Publish an agent's playbook, or take it back (`{"isPublic": true}`) | `400` isPublic isn't true or false; `404` Agent not found; `409` It has no playbook yet |
 | POST | `/agents/{id}/playbook/{versionId}/accept` | Accept a playbook edit | `404` Agent or playbook version not found; `409` Already decided, or the playbook changed since |
 | POST | `/agents/{id}/playbook/{versionId}/reject` | Reject a playbook edit | `404` Agent or playbook version not found; `409` Already decided |
 | GET | `/agents/{id}/strategies` | Get an agent's code strategies | `404` Agent not found |
@@ -723,6 +737,7 @@ Body for `POST /agents`, `PUT /agents/{id}`:
 | `llmApiKeyId` | number | no | The LLM connection it runs on. Needed before it can chat or start |
 | `fallbackLlmApiKeyId` | number | no | Used when the first one fails. `null` removes it |
 | `folderId` | number | no | The folder it is in. `null` takes it out |
+| `teamWakes` | boolean | no | `PUT` only. Whether a teammate's message may start a run of it. `false`: it reads the message on its next run |
 
 Body for `POST /agents/folder`, `PUT /agents/folder/{id}`:
 
@@ -764,6 +779,21 @@ Body for `PUT /agents/{id}/data-webhooks/{hookId}`:
 | --- | --- | --- | --- |
 | `on` | boolean | yes | `true` adds it, `false` removes it |
 
+Body for `PUT /agents/{id}/bot-webhooks/{hookId}`:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `on` | boolean | yes | `true`: it gets the agent's live trades as signals. `false`: no new trades, only the close of a position it got the opening of |
+
+Body for `PUT /agents/{id}/team`:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `trading` | `one`, `each`, `shared` | no | `one`: only the trader opens positions. `each`: every agent within its own mandate. `shared`: also within the shared limits |
+| `traderAgentId` | number | no | Needed with `one`: an agent of the team |
+| `maxAtRisk`, `maxDailyLoss` | number | no | Shared limits, for `shared`. `null`: no limit |
+| `currency` | `EUR`, `USD`, `USDT`, `USDC`, `GBP` | no | Of the shared limits |
+
 Body for every `reject` route except the playbook's, `POST /agents/{id}/strategies/{strategyId}/stop` and `POST /agents/{id}/strategies/{strategyId}/versions/{versionId}/accept`:
 
 | Field | Type | Required | Notes |
@@ -771,7 +801,7 @@ Body for every `reject` route except the playbook's, `POST /agents/{id}/strategi
 | `reason` | string | no | Told to the agent |
 
 The other `POST` routes have no body: send `{}` and sign it. `messages`,
-`run/stop` and `orders/{orderId}/approve` answer `202`, `DELETE
+`run/stop`, `orders/{orderId}/approve` and `positions/{positionId}/close` answer `202`, `DELETE
 /agents/{id}/storage` answers `204`. Lists of messages and events are paged
 with `before` (an id) and `limit` (up to 50).
 
@@ -848,14 +878,20 @@ client.agents.{list, create, get, update, delete, getUsage, start, stop,
                sendMessage, listMessages, listMessageSteps, getRun, stopRun,
                updateMandate, listMandateVersions, listChanges, acceptChange, rejectChange,
                listDataWebhooks, updateDataWebhook(id, hookId, {on}),
+               listBotWebhooks, updateBotWebhook(id, hookId, {on}),
+               getTeam, updateTeam, addTeammate(id, agentId), removeTeammate(id, agentId),
+               listRequests, getRequest, acceptRequest, rejectRequest,
                listOrders, approveOrder, rejectOrder, listPositions, getRisk, getResults,
-               getPlaybook, acceptPlaybook, rejectPlaybook,
+               closePosition(id, positionId), cancelStopOrder(id, positionId, stopId),
+               cancelLimitOrder(id, orderId),
+               getPlaybook, publishPlaybook, acceptPlaybook, rejectPlaybook,
                listStrategies, getStrategy, deleteStrategy, startStrategy, stopStrategy,
                acceptStrategyVersion, rejectStrategyVersion,
                listWakes, confirmWake, cancelWake, listEvents, getStorage, clearStorage}
 ```
 
-`client.agents` needs `@sigrex/client` 4.2.0 or newer.
+`client.agents` needs `@sigrex/client` 4.2.0 or newer; bot webhooks, teams,
+requests, `closePosition`, `cancelStopOrder` and `cancelLimitOrder` need 4.3.0.
 
 Known client quirk: the "share webhook" method (`POST /webhook/bot/share/{id}`
 and `/webhook/data/share/{id}`) was generated without a name. Call it through
