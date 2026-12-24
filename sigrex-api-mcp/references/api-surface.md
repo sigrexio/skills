@@ -683,6 +683,9 @@ mandate's fields are in that skill's reference.
 | GET | `/agents/{id}/messages?before=&limit=` | Get an agent's chat | `404` Agent not found |
 | POST | `/agents/{id}/messages` | Send a message to an agent | `400` No LLM selected, or the message is empty or too long; `404` Agent not found; `409` It is still working on something: wait for it, or stop the run |
 | GET | `/agents/{id}/messages/{messageId}/steps` | Get what the run behind a reply did | `404` Agent or message not found |
+| GET | `/agents/{id}/questions` | Get the questions an agent asks you, with options (empty list: none open) | `404` Agent not found |
+| POST | `/agents/{id}/questions/{questionId}/answer` | Answer an agent's questions | `400` No LLM selected, or an answer that doesn't fit its question; `404` Agent or questions not found; `409` The questions are closed, or the agent is still working on something |
+| POST | `/agents/{id}/questions/{questionId}/cancel` | Close an agent's questions without an answer | `404` Agent or questions not found; `409` The questions are closed already |
 | GET | `/agents/{id}/run` | Get the run in progress | `404` Agent not found |
 | POST | `/agents/{id}/run/stop` | Stop the run in progress | `404` Agent not found |
 | PUT | `/agents/{id}/mandate` | Set an agent's mandate | `400` The mandate isn't valid: issues lists why; `404` Agent not found; `409` The mandate changed meanwhile |
@@ -702,7 +705,7 @@ mandate's fields are in that skill's reference.
 | POST | `/agents/{id}/requests/{requestId}/accept` | Accept a change to a strategy | `404` Agent or request not found; `409` Already decided or expired |
 | POST | `/agents/{id}/requests/{requestId}/reject` | Reject a change to a strategy | `404` Agent or request not found; `409` Already decided or expired |
 | PUT | `/agents/{id}/data-webhooks/{hookId}` | Add a Data Webhook to an agent, or remove it | `400` on missing, or too many Data Webhooks; `404` Agent or Data Webhook not found; `409` It has no valid mandate yet, or it changed meanwhile |
-| GET | `/agents/{id}/orders?status=` | Get an agent's orders | `404` Agent not found |
+| GET | `/agents/{id}/orders?status=&before=&limit=` | Get an agent's orders, newest first | `404` Agent not found |
 | POST | `/agents/{id}/orders/{orderId}/approve` | Approve an order | `404` Agent or order not found; `409` Already decided, or the approval expired |
 | POST | `/agents/{id}/orders/{orderId}/reject` | Reject an order | `404` Agent or order not found; `409` Already decided |
 | POST | `/agents/{id}/orders/{orderId}/cancel` | Cancel a limit order that waits for its price (status `resting`) | `404` Agent or order not found; `409` It was reached, lapsed or cancelled already |
@@ -763,6 +766,15 @@ Body for `POST /agents/{id}/messages`:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `prompt` | string | yes | Max 16000 characters |
+| `timezone` | string | no | IANA timezone, for what "Friday" means while it has no mandate |
+
+Body for `POST /agents/{id}/questions/{questionId}/answer`:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `answers` | array | yes | One per question, in order: `{choices, custom}`, or `null` for a skipped one |
+| `answers[].choices` | number[] | no | Places in the question's `options`, from 0. One, unless the question has `multiple` |
+| `answers[].custom` | string | no | The user's own answer, max 500 characters. Instead of a choice, or added to them with `multiple` |
 | `timezone` | string | no | IANA timezone, for what "Friday" means while it has no mandate |
 
 Body for `PUT /agents/{id}/mandate`:
@@ -876,6 +888,7 @@ client.strategies.reactions.llm.{...same as llm sessions}
 client.agents.{list, create, get, update, delete, getUsage, start, stop,
                listFolder, createFolder, listFolderRoot, getFolder, updateFolder, deleteFolder,
                sendMessage, listMessages, listMessageSteps, getRun, stopRun,
+               listQuestions, answerQuestions(id, questionId, {answers}), cancelQuestions(id, questionId),
                updateMandate, listMandateVersions, listChanges, acceptChange, rejectChange,
                listDataWebhooks, updateDataWebhook(id, hookId, {on}),
                listBotWebhooks, updateBotWebhook(id, hookId, {on}),
@@ -891,7 +904,8 @@ client.agents.{list, create, get, update, delete, getUsage, start, stop,
 ```
 
 `client.agents` needs `@sigrex/client` 4.2.0 or newer; bot webhooks, teams,
-requests, `closePosition`, `cancelStopOrder` and `cancelLimitOrder` need 4.3.0.
+requests, `closePosition`, `cancelStopOrder` and `cancelLimitOrder` need 4.3.0,
+and the three methods for questions need 4.4.0.
 
 Known client quirk: the "share webhook" method (`POST /webhook/bot/share/{id}`
 and `/webhook/data/share/{id}`) was generated without a name. Call it through

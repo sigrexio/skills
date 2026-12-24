@@ -66,6 +66,7 @@ parts.
 | What the plan still allows | `GET /usage` |
 | Start, stop | `POST /{id}/start`, `POST /{id}/stop` |
 | Chat | `GET /{id}/messages`, `POST /{id}/messages`, `GET /{id}/messages/{messageId}/steps` |
+| Questions it asks | `GET /{id}/questions`, `POST /{id}/questions/{questionId}/answer` or `/cancel` |
 | Run in progress | `GET /{id}/run`, `POST /{id}/run/stop` |
 | Mandate | `PUT /{id}/mandate`, `GET /{id}/mandate/versions` |
 | Changes it proposed | `GET /{id}/changes`, `POST /{id}/changes/{changeId}/accept` or `/reject` |
@@ -108,8 +109,9 @@ POST /api/v2/agents/5/messages
 ```
 
 The agent never decides four things itself: the markets, the most at risk, the
-daily loss limit and the end. If one is missing it asks. Pass the question to
-the user and send their answer; don't fill it in yourself.
+daily loss limit and the end. If one is missing it asks, in most cases as
+questions with options (see **Answer Its Questions**). Pass them to the user and
+send their answers; don't fill anything in yourself.
 
 Or directly with `PUT /{id}/mandate {"mandate": {...}, "reason": "..."}`. It
 takes the **whole** mandate. All fields, ranges and a complete example are in
@@ -141,7 +143,9 @@ have seen its trades.
    can take minutes (5 by default, at most 7.5). `online: false` means the
    agent service isn't answering.
 2. Read `GET /{id}/messages?limit=5` (oldest first).
-3. To see why it did something: `GET /{id}/messages/{messageId}/steps`.
+3. Read `GET /{id}/questions`. What it asks with options is only there: the
+   reply just says that it asked.
+4. To see why it did something: `GET /{id}/messages/{messageId}/steps`.
 
 `409` on a message means it is still working: wait, or stop that run with
 `POST /{id}/run/stop`. That ends the run, not the agent.
@@ -157,10 +161,43 @@ send test messages to a live agent.
 | "Make it €300 at most" | Less freedom: applies at once by default |
 | "You may trade SOL too" | More freedom: waits as a change until it is accepted |
 
+## Answer Its Questions
+
+An agent can ask up to 6 questions at once, each with 2 to 6 options. It does
+that only in a run that answers a message. `GET /{id}/questions` returns the
+open set, or an empty list.
+
+1. Show the user **every** question with its `detail` and all its `options`, and
+   which one is `suggested`. Say so when `multiple` allows more than one.
+2. Send all their answers in one call: one per question, in the same order.
+
+```json
+POST /api/v2/agents/5/questions/<questionId>/answer
+{"answers": [{"choices": [0, 2]}, {"custom": "Only on weekdays"}, null], "timezone": "Europe/Berlin"}
+```
+
+- `questionId` is the `id` of the set, not of a single question.
+- `choices` are places in `options`, counted from 0. One, unless `multiple` is
+  `true`.
+- `custom` is the user's own answer, at most 500 characters. It replaces the
+  choice, or adds to the choices when `multiple` is `true`.
+- `null` means the user skipped that question. The agent then goes with its
+  suggestion, or asks again if only the user can decide.
+
+**Never answer for the user**, not even with the suggestion. Send `null` only
+for what they chose to skip.
+
+The answers are saved as a message of the user and start a run, so the rules for
+messages above apply: a running agent acts on them. `409` means the set is
+closed already, or the agent is still working: read `GET /{id}/questions` again.
+
+If the user doesn't want to answer, `/cancel` closes the set and starts no run.
+A new message closes it too, and so do newer questions and starting the agent.
+
 ## What Waits For The User
 
 `GET /{id}` shows the counts: `pendingApprovals`, `pendingChanges`,
-`pendingStrategies`, `pendingRequests`.
+`pendingStrategies`, `pendingRequests`, `pendingQuestions`.
 
 | Waiting | Find it | Show the user before they decide |
 | --- | --- | --- |
@@ -169,6 +206,7 @@ send test messages to a live agent.
 | Playbook edit | `GET /{id}/playbook`, versions with status `proposed` | What changed and why |
 | Code | `GET /{id}/strategies`, with `proposedVersionId` | The code, its market, `orderAmount`, `maxAmount` |
 | Wake-up | `GET /{id}/wakes`, status `proposed` | When, and its note |
+| Questions | `GET /{id}/questions` | Every question with its options and suggestion, see above |
 | Request about the user's own strategy or Data Webhook | `GET /{id}/requests?waiting=true`, then `GET /{id}/requests/{requestId}` | Which strategy or webhook, the prompt or code before and after, or the data, and `reason` |
 
 - Decide **one item at a time**, each on the user's explicit answer. "Approve

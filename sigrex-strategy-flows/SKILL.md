@@ -305,9 +305,12 @@ callback option) get the fill result POSTed to a URL.
 2. `POST /api/v2/agents {"name": "BTC agent", "llmApiKeyId": 7}`: a draft.
 3. `POST /api/v2/agents/{id}/messages {"prompt": "<the user's rules, on paper>"}`,
    or `PUT /api/v2/agents/{id}/mandate` with `mode` on `paper`.
-4. `GET /api/v2/agents/{id}`: show the mandate and its `mandateVersion`.
-5. With approval, `POST /api/v2/agents/{id}/start {"mandateVersion": <n>}`.
-6. Instead of the test ladder: let it trade on `paper`, read its orders and
+4. By chat: `GET /api/v2/agents/{id}/questions` after its reply. Show the user
+   what it asks and send their answers with
+   `POST /api/v2/agents/{id}/questions/{questionId}/answer`.
+5. `GET /api/v2/agents/{id}`: show the mandate and its `mandateVersion`.
+6. With approval, `POST /api/v2/agents/{id}/start {"mandateVersion": <n>}`.
+7. Instead of the test ladder: let it trade on `paper`, read its orders and
    reasons, and switch to `live` only when the user asks for it.
 
 The rest (approvals, changes, status, stopping) is in `sigrex-agents`.
