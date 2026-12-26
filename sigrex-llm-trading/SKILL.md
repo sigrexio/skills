@@ -27,18 +27,19 @@ Both use the same LLM connections.
 
 | ID | Provider | ID | Provider |
 | --- | --- | --- | --- |
-| `1` | Google Gemini | `13` | Nvidia |
-| `2` | OpenAI | `14` | Nous Research |
-| `3` | DeepSeek | `15` | OpenRouter |
-| `4` | Claude (Anthropic) | `16` | Xiaomi MiMo (suspended) |
-| `5` | Mistral | `17` | Groq |
-| `6` | Cohere | `18` | Cerebras |
-| `7` | Grok (xAI) | `19` | SiliconFlow |
-| `8` | Alibaba Cloud (Qwen) | `20` | SambaNova |
-| `9` | Perplexity (suspended) | `21` | Meta AI |
-| `10` | Moonshot AI (Kimi) | `22` | Vercel AI Gateway |
-| `11` | Z.ai | `23` | Cheaper Inference |
-| `12` | MiniMax | | |
+| `1` | Google Gemini | `14` | Nous Research |
+| `2` | OpenAI | `15` | OpenRouter |
+| `3` | DeepSeek | `16` | Xiaomi MiMo (suspended) |
+| `4` | Claude (Anthropic) | `17` | Groq |
+| `5` | Mistral | `18` | Cerebras |
+| `6` | Cohere | `19` | SiliconFlow |
+| `7` | Grok (xAI) | `20` | SambaNova |
+| `8` | Alibaba Cloud (Qwen) | `21` | Meta AI |
+| `9` | Perplexity (suspended) | `22` | Vercel AI Gateway |
+| `10` | Moonshot AI (Kimi) | `23` | Cheaper Inference |
+| `11` | Z.ai | `24` | Together AI |
+| `12` | MiniMax | `25` | Fireworks AI |
+| `13` | Nvidia | | |
 
 ```text
 GET  /api/v2/api/llm/services                 enabled providers (confirm IDs here)
@@ -46,7 +47,8 @@ GET  /api/v2/api/llm/models/{serviceId}       models, with their IDs
 POST /api/v2/api/llm                          {"serviceId":4,"modelId":<id>,"apiKey":"<key>","name":"claude main"}
 PUT  /api/v2/api/llm/{id}/model               {"modelId":<id>}   switch model, same provider
 GET  /api/v2/api/llm                          your connections (llm_api_id values)
-DELETE /api/v2/api/llm/{id}                   400 while a strategy uses it
+DELETE /api/v2/api/llm/{id}                   400 while a strategy uses it; agents switch
+                                              to their fallback LLM, or stop without one
 ```
 
 `POST /api/llm` is REST only; over MCP, the user adds the key in the

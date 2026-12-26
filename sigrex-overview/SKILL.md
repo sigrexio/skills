@@ -178,11 +178,13 @@ signal is always a POST (or email) to a Bot Webhook, or the MCP tool
   Builder no longer exist in Sigrex (their docs pages were deleted). For
   TradingView, put a plain JSON payload in the alert message
   (`sigrex-integrations`).
-- **Not available yet:** the manual-trading **Terminal** and its AI chart
-  analysis are marked "coming soon".
+- **Dashboard only:** the manual-trading **Terminal** (live chart, manual
+  orders, price alerts and its own AI assistant) has no API routes or MCP
+  tools. Send the user to the dashboard for it.
 - **Restricted regions:** the platform is unavailable from Afghanistan,
-  Belarus, Bosnia and Herzegovina, Guinea, Guinea-Bissau, Iran, Iraq and
-  Russia.
+  Belarus, Bosnia and Herzegovina, Cuba, the Democratic Republic of the
+  Congo, Guinea, Guinea-Bissau, Iran, Iraq, Libya, North Korea, the Republic
+  of the Congo, Russia, South Sudan, Sudan and Syria.
 - Plan limits apply to webhooks, bots, strategies, active sessions and agents; the
   API answers `402` (sometimes `400`) when a limit is reached.
 
