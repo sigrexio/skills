@@ -60,7 +60,7 @@ difference.
 | POST | `/api/exchange` | Create a new exchange API key (REST only) | `400` Missing required fields or invalid credentials; `404` Exchange not found |
 | GET | `/api/exchange/bot/signal/{id}?page=&limit=` | Get signal bots that use an API key | `400` Missing id, page, or limit |
 | POST | `/api/exchange/test` | Test exchange API key credentials (REST only) | `400` Missing required fields or invalid credentials; `404` Exchange not found |
-| DELETE | `/api/exchange/{id}` | Delete an exchange API key | `400` Missing api id; `404` API key not found; `409` API key is in use by signal bots |
+| DELETE | `/api/exchange/{id}` | Delete an exchange API key | `400` Missing api id; `404` API key not found; `409` API key is in use by signal bots, or an agent holds open positions on it |
 | PUT | `/api/exchange/{id}/status` | Update API key status | `400` Missing id or invalid status; `404` API key not found |
 
 Body for `POST /api/exchange`:
@@ -676,7 +676,7 @@ mandate's fields are in that skill's reference.
 | PUT | `/agents/folder/{id}` | Rename an agent folder | `400` Invalid folder id or name; `404` Folder not found |
 | DELETE | `/agents/folder/{id}` | Delete an agent folder | `400` The folder is not empty; `404` Folder not found |
 | GET | `/agents/{id}` | Get an agent by ID | `400` Invalid agent id; `404` Agent not found |
-| PUT | `/agents/{id}` | Update an agent's name, LLM and folder | `400` Invalid name or LLM connection; `404` Agent, LLM connection or folder not found |
+| PUT | `/agents/{id}` | Update an agent's name, LLM, folder and settings | `400` Invalid name or LLM connection; `404` Agent, LLM connection or folder not found |
 | DELETE | `/agents/{id}` | Delete an agent | `400` Invalid agent id; `404` Agent not found |
 | POST | `/agents/{id}/start` | Start an agent | `400` No LLM, no mandate, or its connections are off; `402` Your plan's running agents are reached; `404` Agent not found; `409` Already running, the mandate changed, it has ended, or a loss limit is still reached |
 | POST | `/agents/{id}/stop` | Stop an agent | `404` Agent not found; `409` It isn't running (and closeAll wasn't asked) |
@@ -741,6 +741,7 @@ Body for `POST /agents`, `PUT /agents/{id}`:
 | `fallbackLlmApiKeyId` | number | no | Used when the first one fails. `null` removes it |
 | `folderId` | number | no | The folder it is in. `null` takes it out |
 | `teamWakes` | boolean | no | `PUT` only. Whether a teammate's message may start a run of it. `false`: it reads the message on its next run |
+| `paperSignals` | boolean | no | `PUT` only. Whether its Bot Webhooks get its paper trades too: the Signal Bots there then trade real money on them. `false` (the default): only its live trades |
 
 Body for `POST /agents/folder`, `PUT /agents/folder/{id}`:
 
@@ -795,7 +796,7 @@ Body for `PUT /agents/{id}/bot-webhooks/{hookId}`:
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `on` | boolean | yes | `true`: it gets the agent's live trades as signals. `false`: no new trades, only the close of a position it got the opening of |
+| `on` | boolean | yes | `true`: it gets the agent's live trades as signals, and the paper ones when the agent's `paperSignals` is on. `false`: no new trades, only the close of a position it got the opening of |
 
 Body for `PUT /agents/{id}/team`:
 
@@ -905,7 +906,8 @@ client.agents.{list, create, get, update, delete, getUsage, start, stop,
 
 `client.agents` needs `@sigrex/client` 4.2.0 or newer; bot webhooks, teams,
 requests, `closePosition`, `cancelStopOrder` and `cancelLimitOrder` need 4.3.0,
-and the three methods for questions need 4.4.0.
+the three methods for questions need 4.4.0, and `paperSignals` is typed from
+4.5.0.
 
 Known client quirk: the "share webhook" method (`POST /webhook/bot/share/{id}`
 and `/webhook/data/share/{id}`) was generated without a name. Call it through
