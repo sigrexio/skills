@@ -125,7 +125,7 @@ webhook in the background.
 
 Claude, ChatGPT, Codex, Cursor, VS Code, Hermes and OpenClaw connect through
 the Sigrex MCP server (`sigrex-api-mcp`). LLM providers used **inside**
-Sigrex strategies (OpenAI, Anthropic, Gemini, OpenRouter, ... 23 IDs) are
+Sigrex strategies (OpenAI, Anthropic, Gemini, OpenRouter, ... 25 IDs) are
 configured as LLM API keys (`sigrex-llm-trading`).
 
 ## Source Checklist
