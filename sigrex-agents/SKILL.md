@@ -61,7 +61,7 @@ parts.
 | Task | Route |
 | --- | --- |
 | List, create, read | `GET /`, `POST /`, `GET /{id}` |
-| Name, LLM and folder, delete | `PUT /{id}`, `DELETE /{id}` |
+| Name, LLM, folder and switches (`teamWakes`, `paperSignals`), delete | `PUT /{id}`, `DELETE /{id}` |
 | Folders | `GET /folder`, `POST /folder`, `GET /folder/root`, `GET /folder/{id}`, `PUT /folder/{id}`, `DELETE /folder/{id}` |
 | What the plan still allows | `GET /usage` |
 | Start, stop | `POST /{id}/start`, `POST /{id}/stop` |
@@ -334,9 +334,19 @@ Closing and cancelling need the user's explicit yes, like any order.
 the agent to that Bot Webhook as a signal: BUY or SELL when it opens or adds,
 the opposite when the position is closed completely (by a stop too). Every
 Signal Bot on the webhook, the user's or a friend's it is shared with, makes
-the same trade with its own settings. Paper trades and partial closes aren't
-sent. `{"on": false}` stops new trades; the close of a position the webhook got
+the same trade with its own settings. Partial closes aren't sent.
+`{"on": false}` stops new trades; the close of a position the webhook got
 the opening of still goes there. The agent itself still trades on its own connection.
+
+Paper trades aren't sent either, unless `paperSignals` is on (off by default).
+`PUT /{id} {"paperSignals": true}` sends them to every Bot Webhook of the
+agent, and the Signal Bots there then trade **real money** while the agent
+itself is on paper, those with `amount_from_signal` for the paper amount. Say
+so and ask first. `false` stops new paper trades; the close of one the webhooks
+got the opening of still goes there.
+
+The signals it sent are in the signal log with `agent` as their source:
+`GET /api/v2/log/signal/agent/{id}/paginated?page=1&limit=50`.
 
 `sameConnection: true` on a webhook means one of its bots trades on the
 agent's own exchange connection, so that account would trade everything twice.
@@ -403,7 +413,7 @@ orders**, so stop with `closeAll` first and confirm that no position is open.
 1. **Ask for explicit approval, every time, before you:** start an agent, set
    `live`, give a mandate more freedom, accept a change or request, approve an
    order, accept or start code, close a position, cancel a stop or limit order, attach
-   a Bot Webhook, add a teammate, take one out or change how a team trades, stop with
+   a Bot Webhook, turn on `paperSignals`, add a teammate, take one out or change how a team trades, stop with
    `closeAll`, delete an agent, clear its memory, or send a message that makes
    a live agent trade.
 2. **Paper first.** Paper has no fees or slippage, so live results can be

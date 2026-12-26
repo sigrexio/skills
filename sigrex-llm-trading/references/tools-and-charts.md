@@ -25,7 +25,7 @@ runtime.
 | `run_javascript_code` | Runs the body of an async function in the Code Strategy sandbox and returns its value | Same limits, forbidden identifiers and code rules as Code Strategies (see `sigrex-code-strategies`). Called `execute_javascript` in the 0.3.4 changelog |
 | `send_email` | Emails the strategy owner | Alerts, reports, summaries |
 | `get_current_date_time` | Current date/time | |
-| `get_signal_logs` | Signal history of other strategies, incl. outcomes/profitability | Performance review |
+| `get_signal_logs` | Signal history of other strategies and of agents' Bot Webhooks, incl. outcomes/profitability | Performance review |
 | `get_error_logs` | Error history of strategies | Diagnosing failures |
 | `get_code_strategy` | Code Strategy by `id` (code, status, last run; no storage) | |
 | `get_llm_session` | LLM Session by `id` (prompt, status) | |
