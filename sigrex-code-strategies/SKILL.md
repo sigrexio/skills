@@ -97,7 +97,7 @@ Full reference: `references/runtime-api.md`.
 | `$.Strategy.roi(pct?, open?, current?)` | ROI vs last trigger price; pass prices explicitly when `use_price` is off. Negative for a profitable short |
 | `await $.Strategy.stop(notify?)` | Set self `INACTIVE` for future runs; follow with `return` |
 | `await $.Storage.get()` / `set(obj)` | Persistent JSON, 24 KB (`$.Storage.byteLimit` = 24576); `get()` is `null` when empty; `set` overwrites |
-| `await $.getExchangeRate($.Exchange.BINANCE, "btcusdt")` | Live price or `null`; exchanges: `BINANCE`, `GATEIO`, `BITGET`, `HYPERLIQUID`, `KRAKEN` |
+| `await $.getExchangeRate($.Exchange.BINANCE, "btcusdt")` | Live spot price (futures price if the exchange has no spot price for it) or `null`; exchanges: `BINANCE`, `GATEIO`, `BITGET`, `HYPERLIQUID`, `KRAKEN`, `MEXC`, `ASTER`, `LIGHTER` |
 | `$.Price.{symbol, price, exchange, service}` | Deprecated; only with `use_price` |
 | `$.Env.NAME` | User environment variables (strings) |
 | `await $.Http.get(url, params?, headers?)` (+ `post`, `put`, `delete`) | Returns `{status, text, cache}`; 1750 ms timeout; 5 s cache; POST/PUT default to JSON |

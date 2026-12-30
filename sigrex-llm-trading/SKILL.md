@@ -139,7 +139,7 @@ no trade (HOLD).
 | Variable | Result |
 | --- | --- |
 | `{{val:name=value}}` then `{{name}}` | Define a value once, reuse it |
-| `{{price:<exchange>:<service>:<pair>}}` | Live price, e.g. `{{price:binance:spot:btcusdt}}`; exchanges `binance`, `bitget`, `kraken`, `gateio`, `hyperliquid` (documented with `spot`) |
+| `{{price:<exchange>:<service>:<pair>}}` | Live price, e.g. `{{price:binance:spot:btcusdt}}`; exchanges `binance`, `bitget`, `kraken`, `gateio`, `hyperliquid`, `mexc`, `aster`, `lighter`; service `spot` (futures price if there is no spot price) or `futures`. Use the exchange's own quote currency: `btcusdc` on Hyperliquid and Lighter, `btcusd` for Kraken futures. An unknown pair becomes `null` |
 | `{{get:<https-url>}}` | HTTPS GET, response injected; 1750 ms timeout. Nestable: `{{get:https://x/y?s={{symbol}}}}` |
 | `{{toon:<json>}}` | Convert JSON to compact TOON to save tokens, e.g. `{{toon: {{get:https://...}} }}` |
 | `{{storage}}` | Persistent storage (already in the system context; use only to reference it explicitly) |

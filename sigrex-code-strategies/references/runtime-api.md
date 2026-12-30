@@ -78,9 +78,16 @@ tunables, API keys, webhook URLs and keys.
 const px = await $.getExchangeRate($.Exchange.HYPERLIQUID, "btcusdc");
 ```
 
-`$.Exchange` members: `BINANCE`, `GATEIO`, `BITGET`, `HYPERLIQUID`, `KRAKEN`.
-Docs examples use lowercase symbols (`"btcusdt"`). Returns `null` when no
-rate is available, so always check.
+`$.Exchange` members: `BINANCE`, `GATEIO`, `BITGET`, `HYPERLIQUID`, `KRAKEN`,
+`MEXC`, `ASTER`, `LIGHTER`. Returns the **spot** price, or the futures price
+when the exchange has no spot price for the symbol (e.g. `"1000pepeusdt"` on
+Binance). There is no way to ask for the futures price of a coin that has
+both. Returns `null` when no price is available, so always check.
+
+Symbols are base and quote without a separator (docs examples use lowercase),
+in the exchange's own quote currency: `"btcusdt"` on most, `"btcusdc"` on
+Hyperliquid and Lighter. On Lighter that differs from the bot's symbol: the
+price of `ETH` or `ETH/USDC` is under `"ethusdc"`.
 
 `$.Price` (deprecated, to be removed): only present when the strategy has
 `use_price: true` with `exchange_id` and `price_symbol`. Properties: `symbol`
