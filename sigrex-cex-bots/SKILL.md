@@ -19,7 +19,7 @@ connection. Setup is: **exchange API key, then Bot Webhook, then bot**.
 | Alpaca | `1` | - | Live accounts only; paper-trading keys rejected; `pair_base`/`pair_quote` not required |
 | Binance | `2` | `3` | Futures: USD-M only |
 | MEXC | `4` | `16` | Futures: USD-M only |
-| Kraken | `6` | `7` | |
+| Kraken | `6` | `7` | Futures: quoted in USD only |
 | Gate.io | `8` | `9` | Futures: USD-M only |
 | Hyperliquid | `11` | `12` | USDC only |
 | Bitget | `13` | `14` | Futures: USD-M only |
@@ -120,8 +120,10 @@ same required set. New bots should stay `INACTIVE` until tested.
 The bot's `symbol` must match the exchange's own format **and** the symbol
 in every signal. Formats differ (`BTCUSDT` vs `BTC_USDT`); Hyperliquid
 examples use `BTCUSDC`, Aster uses `BTCUSDT`, and Lighter uses the market
-name: `ETH` for futures and `ETH/USDC` for spot. Look up the exact market name
-on the exchange, use it in the bot, in TradingView alerts, and in strategy
+name: `ETH` for futures and `ETH/USDC` for spot. Kraken futures are always
+quoted in USD: `SOLUSD`, `ETHUSD`, and `XBTUSD` for Bitcoin, without Kraken's
+`PF_` prefix and with `pair_quote` `USD`. Look up the exact market name on the
+exchange, use it in the bot, in TradingView alerts, and in strategy
 signal symbols.
 
 ## Sizing

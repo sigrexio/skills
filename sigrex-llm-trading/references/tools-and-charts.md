@@ -15,7 +15,7 @@ runtime.
 | --- | --- | --- |
 | `open_position` | Opens a BUY (long) or SELL (short) position on one or more of the session's signal symbols | Sent to the configured Bot Webhook as a live signal. Only one position at a time per session |
 | `close_position` | Closes the active position | Use for take-profit, stop-loss, invalidation |
-| `get_symbol_price` | Current price of a pair | Up to 20 pairs per call |
+| `get_symbol_price` | Current price of a pair. By default the spot price (futures price if there is no spot price). Asked for `spot` or `futures`: only that price, no fallback | Up to 20 pairs per call. For a strategy that trades futures, tell the model in the prompt to use the futures price |
 | `get_candlestick_data` | Historical OHLCV for a symbol and timeframe, with optional time range or candle limit | Preferred source for TA inside sessions |
 | `set_storage` | Saves a JSON object as persistent storage | **Replaces everything**. 25 MB limit |
 | `get_storage` | Returns the full stored object | Storage is also injected automatically each run |

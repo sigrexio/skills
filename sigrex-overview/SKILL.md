@@ -129,7 +129,7 @@ Confirm the live list with `GET /api/v2/exchange` (fields `id`, `type`, `name`,
 `service`, `enabled`, `hasExchangeRate`, `extra`).
 
 Live price sources inside strategies (`$.getExchangeRate`, `{{price:...}}`):
-Binance, Bitget, Kraken, Gate.io, Hyperliquid.
+Binance, Bitget, Kraken, Gate.io, Hyperliquid, MEXC, Aster, Lighter.
 
 LLM provider IDs (`serviceId`) are listed in `sigrex-llm-trading`.
 

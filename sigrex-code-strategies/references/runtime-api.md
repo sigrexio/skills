@@ -72,20 +72,37 @@ tunables, API keys, webhook URLs and keys.
 
 ## Prices
 
-`$.getExchangeRate(exchange, symbol): Promise<number | null>`
+`$.getExchangeRate(exchange, symbol, service?): Promise<number | null>`
 
 ```js
 const px = await $.getExchangeRate($.Exchange.HYPERLIQUID, "btcusdc");
+const perp = await $.getExchangeRate($.Exchange.HYPERLIQUID, "btcusdc", $.Service.FUTURES);
 ```
 
-`$.Exchange` members: `BINANCE`, `GATEIO`, `BITGET`, `HYPERLIQUID`, `KRAKEN`.
-Docs examples use lowercase symbols (`"btcusdt"`). Returns `null` when no
-rate is available, so always check.
+`$.Exchange` members: `BINANCE`, `GATEIO`, `BITGET`, `HYPERLIQUID`, `KRAKEN`,
+`MEXC`, `ASTER`, `LIGHTER`. `$.Service` members: `SPOT`, `FUTURES`.
 
-`$.Price` (deprecated, to be removed): only present when the strategy has
+| `service` | Returns |
+| --- | --- |
+| not given | **Spot** price, or the futures price when the exchange has no spot price for the symbol (e.g. `"1000pepeusdt"` on Binance) |
+| `$.Service.SPOT` | Only the spot price |
+| `$.Service.FUTURES` | Only the futures price |
+
+Returns `null` when no price is available, so always check. An unknown
+exchange or service (also a typo such as `$.Service.FUTURE`) is an error and
+suspends the strategy. For a strategy that trades a futures bot, use
+`$.Service.FUTURES`.
+
+Symbols are base and quote without a separator (docs examples use lowercase),
+in the exchange's own quote currency: `"btcusdt"` on most, `"btcusdc"` on
+Hyperliquid and Lighter. On Lighter that differs from the bot's symbol: the
+price of `ETH` or `ETH/USDC` is under `"ethusdc"`.
+
+`$.Price`: only present when the strategy has
 `use_price: true` with `exchange_id` and `price_symbol`. Properties: `symbol`
 (e.g. `"BTCUSDT"`), `price`, `exchange` (e.g. `"binance"`), `service`
-(`"spot"`/`"futures"`). Prefer `$.getExchangeRate`.
+(`"spot"`/`"futures"`). It is one fixed symbol; use `$.getExchangeRate` for
+any other.
 
 ## `$.Http`
 
