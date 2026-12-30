@@ -332,8 +332,8 @@ documents its options and exit codes in `--help`.
 
 - **`scripts/check_sandbox.py`**: lints Code Strategy / Code Reaction source
   for forbidden sandbox identifiers and the code rules (loops, built-ins,
-  sizes, regular expressions...), case variants, extra actions, missing
-  `await` and `$.Price`. Exit `0` clean, `1` forbidden identifier or broken
+  sizes, regular expressions...), case variants, extra actions and missing
+  `await`. Exit `0` clean, `1` forbidden identifier or broken
   rule found, `2` usage error.
 - **`scripts/validate_signal.py`**: checks a bot signal (or a prediction
   payload with `--prediction`) against the published schema and redacts

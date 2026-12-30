@@ -17,7 +17,7 @@ answers 400 when one is broken. This checker reports:
            the exact matching rule is not published, so rename these too
   warning  likely rule breaks this script can't confirm without a parser: an
            assignment to a name never declared, `this` outside a class
-  warning  more than one $.Strategy.action call, $.Price use, missing awaits
+  warning  more than one $.Strategy.action call, missing awaits
 
 Source of the identifier list: https://docs.sigrex.io/strategies/code.md
 Requires Python 3.8+ (standard library only).
@@ -346,10 +346,6 @@ def scan(text):
         lineno = text.count("\n", 0, call.start()) + 1
         warnings.append({"line": lineno, "column": None, "message":
                          f"`$.{call.group(1)}(...)` is async; add `await`"})
-    if re.search(r"\$\.Price\b", text):
-        warnings.append({"line": None, "column": None, "message":
-                         "`$.Price` is deprecated and only set when `use_price` is enabled; prefer "
-                         "`await $.getExchangeRate($.Exchange.BINANCE, \"btcusdt\")`"})
     return errors, warnings
 
 

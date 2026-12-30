@@ -68,7 +68,7 @@ POST /api/v2/strategy/reaction/code
 | `send_signal` | no | Enables `$.Strategy.action` |
 | `webhook_id`, `symbol` | if `send_signal` | Target Bot Webhook and comma-separated signal symbol(s) |
 | `delay` | no | Frequency limit ("10 means 10 in 1 second"); protects against floods and repeats |
-| `use_price`, `exchange_id`, `price_symbol` | no | Deprecated `$.Price` injection |
+| `use_price`, `exchange_id`, `price_symbol` | no | `$.Price` injection: the live price of `price_symbol` |
 | `name`, `folder_id` | no | |
 
 Inside the code: `$.Request.data` (body string), `$.Request.headers`,
@@ -206,8 +206,8 @@ documents its options and exit codes in `--help`.
 
 - **`scripts/check_sandbox.py`**: lints Code Strategy / Code Reaction source
   for forbidden sandbox identifiers and the code rules (loops, built-ins,
-  sizes, regular expressions...), case variants, extra actions, missing
-  `await` and `$.Price`. Exit `0` clean, `1` forbidden identifier or broken
+  sizes, regular expressions...), case variants, extra actions and missing
+  `await`. Exit `0` clean, `1` forbidden identifier or broken
   rule found, `2` usage error.
 
 ## Canonical Docs
